@@ -585,11 +585,17 @@ function drawMap(route) {
     markers += `<circle cx="${p.x}" cy="${p.y}" r="${u * 7.5}" fill="#ffffff"/><circle cx="${p.x}" cy="${p.y}" r="${u * 6}" fill="none" stroke="#4f8d7e" stroke-width="${u * 2.6}"/>`;
   }
 
-  const label = (place) => {
+  const shorten = (s) => (s.length > 24 ? s.slice(0, 23).trimEnd() + '…' : s);
+  // Start und Ziel beschriften gegenläufig, damit die Namen nicht übereinander liegen,
+  // wenn beide Punkte in der Umgebungsansicht nah beieinander stehen.
+  const startAbove = !state.start || !state.target
+    ? true
+    : pos(state.start.i).y <= pos(state.target.i).y;
+  const label = (place, dy) => {
     if (!place) return '';
     const p = pos(place.i);
     const right = p.x > minx + w * 0.62;
-    return `<text x="${p.x + (right ? -u * 11 : u * 11)}" y="${p.y + u * 4}" text-anchor="${right ? 'end' : 'start'}" class="map-label" font-size="${u * 12}" stroke-width="${u * 3.5}">${esc(place.n)}</text>`;
+    return `<text x="${p.x + (right ? -u * 10 : u * 10)}" y="${p.y + dy}" text-anchor="${right ? 'end' : 'start'}" class="map-label" font-size="${u * 12}" stroke-width="${u * 3.5}">${esc(shorten(place.n))}</text>`;
   };
 
   svg.setAttribute('viewBox', `${minx.toFixed(0)} ${(-maxy).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`);
@@ -605,8 +611,8 @@ function drawMap(route) {
     </g>
     ${routeSvg}
     ${markers}
-    ${label(state.start)}
-    ${label(state.target)}`;
+    ${label(state.start, startAbove ? -u * 10 : u * 19)}
+    ${label(state.target, startAbove ? u * 19 : -u * 10)}`;
 }
 
 /* ---------- Status section ---------- */
