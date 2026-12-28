@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ski-Navi">
+  <rect width="512" height="512" rx="96" fill="#f4efec"/>
+  <path d="M56 392 L196 168 L286 300 L344 220 L456 392 Z" fill="#251f21"/>
+  <path d="M104 392 L196 168 L236 232 L170 392 Z" fill="#ffffff" opacity="0.22"/>
+  <path d="M150 360 C 210 340, 250 300, 300 316 S 372 356, 420 300" fill="none" stroke="#4f8d7e" stroke-width="18" stroke-linecap="round" stroke-dasharray="1 34"/>
+</svg>

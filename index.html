@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ski-Navi St. Anton</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4efec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ski-Navi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="head">
+  <h1>Ski-Navi St. Anton</h1>
+  <p class="facts"><span id="status-line">Status wird geladen …</span></p>
+  <p class="intro">Start und Ziel wählen: Du bekommst die Lift- und Pistenfolge dorthin, mit einer leichteren und einer schnelleren Variante. Geschlossene Lifte und Pisten sind gesperrt.</p>
+</header>
+
+<main>
+  <p class="note" id="snapshot-note" hidden></p>
+
+  <section class="card">
+    <h2><span class="step">Schritt 1</span>Wo startest du?</h2>
+    <div class="chips" data-cat="start" role="group" aria-label="Art des Startpunkts">
+      <button type="button" class="chip is-on" data-cat-value="all">Alles</button>
+      <button type="button" class="chip" data-cat-value="lift">Talstation</button>
+      <button type="button" class="chip" data-cat-value="hut">Hütte</button>
+      <button type="button" class="chip" data-cat-value="piste">Piste</button>
+    </div>
+    <label class="field">
+      <span>Startpunkt</span>
+      <input id="start-input" type="search" autocomplete="off" autocapitalize="words" placeholder="Talstation, Bergstation, Hütte oder Piste">
+    </label>
+    <p class="hint">Tippe einen Namen oder tippe in die Karte.</p>
+    <div class="results" id="start-results"></div>
+    <div class="chosen" id="start-chosen" hidden></div>
+    <div class="quick">
+      <button type="button" class="btn" data-start="Galzigbahn – Talstation">Galzigbahn</button>
+      <button type="button" class="btn" data-start="Nassereinbahn – Talstation">Nassereinbahn</button>
+      <button type="button" class="btn" data-start="Gampenbahn – Talstation">Gampenbahn</button>
+      <button type="button" class="btn btn-geo" id="geo-btn">Mein Standort</button>
+    </div>
+    <p class="hint" id="geo-note"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">Schritt 2</span>Wohin?</h2>
+    <div class="chips" data-cat="target" role="group" aria-label="Art des Ziels">
+      <button type="button" class="chip is-on" data-cat-value="all">Alles</button>
+      <button type="button" class="chip" data-cat-value="lift">Talstation</button>
+      <button type="button" class="chip" data-cat-value="hut">Hütte</button>
+      <button type="button" class="chip" data-cat-value="piste">Piste</button>
+    </div>
+    <label class="field">
+      <span>Ziel</span>
+      <input id="target-input" type="search" autocomplete="off" autocapitalize="words" placeholder="Talstation, Hütte oder Piste">
+    </label>
+    <p class="hint">Tippe einen Namen, sprich ihn oder wähle unten.</p>
+    <div class="results" id="target-results"></div>
+    <div class="chosen" id="target-chosen" hidden></div>
+    <div class="quick">
+      <button type="button" class="btn btn-mic" id="mic-btn" hidden>Ziel sprechen</button>
+      <button type="button" class="btn" data-target="Ulmer Hütte">Ulmer Hütte</button>
+      <button type="button" class="btn" data-target="Krazy Kanguruh">Krazy Kanguruh</button>
+      <button type="button" class="btn" data-target="Hospiz Alm">Hospiz Alm</button>
+    </div>
+    <p class="hint" id="mic-note"></p>
+  </section>
+
+  <section id="result" hidden>
+    <h2 class="result-title" id="result-title"></h2>
+    <div class="variants" id="variants" role="group" aria-label="Variante"></div>
+    <dl class="metrics" id="metrics"></dl>
+    <div class="mapwrap">
+      <svg id="map" class="map" role="img" aria-label="Karte des Skigebiets mit eingezeichneter Route"></svg>
+      <div class="map-legend" aria-hidden="true">
+        <span><i style="background:#7fa9d4"></i>Blau</span>
+        <span><i style="background:#c1705f"></i>Rot</span>
+        <span><i style="background:#3a3336"></i>Schwarz</span>
+        <span><i style="background:#4f8d7e"></i>Abfahrt</span>
+        <span><i class="dash"></i>Bergfahrt</span>
+      </div>
+      <div class="quick">
+        <button type="button" class="btn is-on" id="mode-route">Route</button>
+        <button type="button" class="btn" id="mode-wide">Umgebung</button>
+      </div>
+      <p class="hint" id="map-hint"></p>
+    </div>
+    <p class="summary" id="summary"></p>
+    <p class="warn" id="closed-warn" hidden></p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section class="card" id="status-section">
+    <h2><span class="step">Status</span>Heute geschlossen</h2>
+    <dl class="metrics" id="status-metrics"></dl>
+    <ul class="closed-list" id="closed-lifts"></ul>
+    <p class="hint" id="closed-pistes"></p>
+    <p class="hint" id="status-source"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">Rechenweg</span>Wie die Routen entstehen</h2>
+    <ul class="bullets">
+      <li>Lifte und Pisten kommen aus OpenStreetMap (aerialway und piste:type=downhill). Pisten sind nur bergab befahrbar, Lifte nur bergauf.</li>
+      <li>Höhen aus einem Geländemodell (SRTM, 90 m) legen die Fahrtrichtung jeder Piste fest und liefern die Höhenmeter.</li>
+      <li>Geschlossene Lifte und Pisten sind aus dem Netz entfernt. Gibt es dann keinen Weg, zeigt die Seite die Route über die geschlossenen Anlagen und sagt es dazu.</li>
+      <li>Die leichteste Variante bestraft rote und schwarze Pisten, die schnellste rechnet mit Fahrzeit, die dritte mit einem Aufschlag pro Lift.</li>
+      <li>Fahrzeiten sind Schätzungen: 14 km/h auf blau, 15 auf rot, 12 auf schwarz, Lifte mit ihrer angegebenen Fahrzeit oder einem Typ-Mittel.</li>
+      <li>Freeride-Routen und nicht markierte Steilhänge bleiben außen vor. Präparierung und Lawinenlage stehen hier nicht drin.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">Grenzen</span>Was diese App nicht kann</h2>
+    <ul class="bullets">
+      <li>Kein Live-Status: Der Stand oben ist so alt wie die Veröffentlichung dieser Seite. Live geht es auf skiarlberg.at.</li>
+      <li>Keine Lawinenbewertung und keine Empfehlung der Bergbahnen. Am Berg gilt die Beschilderung.</li>
+      <li>Standort nur, wenn du ihn im Browser freigibst. Ohne Freigabe bleibt Suche und Karte.</li>
+      <li>Kein Tracking: Die Position wird nur im Browser verarbeitet und nicht gespeichert oder gesendet.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">Quellen</span>Datengrundlage</h2>
+    <p class="hint" id="sources"></p>
+    <p class="hint">Offizielle Lage im Tal: <a href="https://www.skiarlberg.at/de/services/pistenbericht" rel="noopener noreferrer nofollow" target="_blank">Pisten- und Lawinenbericht Ski Arlberg</a>, <a href="https://lawinen.report/" rel="noopener noreferrer nofollow" target="_blank">Lawinen.report Tirol</a>.</p>
+  </section>
+
+  <footer class="foot">
+    <p id="foot-meta"></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
