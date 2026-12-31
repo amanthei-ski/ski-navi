@@ -424,6 +424,7 @@ function reachableSet() {
 
 function computeVariants() {
   state.variants = [];
+  state.blockers = [];
   if (!state.start || !state.target || state.start.i === state.target.i) return;
   const profiles = [
     { id: 'easy', label: 'Leichteste', hint: 'so viel blau wie möglich' },
@@ -432,15 +433,21 @@ function computeVariants() {
   ];
   const seen = new Set();
   for (const p of profiles) {
-    const open = findRoute(state.graphOpen, state.net, state.start.i, state.target.i, p.id);
-    const route = open || findRoute(state.graphAll, state.net, state.start.i, state.target.i, p.id);
+    const route = findRoute(state.graphOpen, state.net, state.start.i, state.target.i, p.id);
     if (!route || seen.has(route.signature)) continue;
     seen.add(route.signature);
+    state.variants.push({ ...p, route });
+  }
+  // Kein Weg über offene Anlagen: nur benennen, was ihn sperrt, aber keine Route darüber zeigen.
+  if (!state.variants.length) {
+    const only = findRoute(state.graphAll, state.net, state.start.i, state.target.i, 'fast');
     const closed = [];
-    for (const s of route.steps) {
-      if (s.wi >= 0 && wayClosed(state.net.ways[s.wi]) && !closed.includes(s.name)) closed.push(s.name);
+    if (only) {
+      for (const s of only.steps) {
+        if (s.wi >= 0 && wayClosed(state.net.ways[s.wi]) && !closed.includes(s.name)) closed.push(s.name);
+      }
     }
-    state.variants.push({ ...p, route, closed });
+    state.blockers = closed;
   }
   state.profileIdx = 0;
 }
@@ -465,8 +472,11 @@ function renderResult() {
     $('metrics').innerHTML = '';
     $('summary').textContent = '';
     $('steps').innerHTML = '';
+    const blockers = (state.blockers || []).length
+      ? ` Die Verbindung im Datensatz führt nur über gesperrte Anlagen (${state.blockers.join(', ')}). Ich zeige sie nicht als Route.`
+      : '';
     $('closed-warn').hidden = false;
-    $('closed-warn').textContent = `Zwischen ${start.n} und ${target.n} finde ich über offene Lifte und Pisten keinen Weg. Bei Sektoren wie Rendl oder Warth-Schröcken fehlt die Verbindung im Datensatz, an Tagen wie heute kann eine geschlossene Bahn den Übergang kappen.`;
+    $('closed-warn').textContent = `Zwischen ${start.n} und ${target.n} finde ich über offene Lifte und Pisten keinen Weg.${blockers} Bei Sektoren wie Rendl oder Warth-Schröcken fehlt die Verbindung ganz im Datensatz.`;
     drawMap(null);
     return;
   }
@@ -486,13 +496,8 @@ function renderResult() {
   $('summary').textContent = `${r.lifts} ${r.lifts === 1 ? 'Lift' : 'Lifte'}, ${r.runs} ${r.runs === 1 ? 'Abfahrt' : 'Abfahrten'}, ${km(r.km * 1000)}, ${mins(r.minutes)}.`;
 
   const warn = $('closed-warn');
-  if (active.closed.length) {
-    warn.hidden = false;
-    warn.textContent = `Ohne ${active.closed.join(', ')} gibt es heute keinen Weg. Die Route führt darüber – prüfe am Berg, ob die Anlage doch läuft.`;
-  } else {
-    warn.hidden = true;
-    warn.textContent = '';
-  }
+  warn.hidden = true;
+  warn.textContent = '';
 
   $('steps').innerHTML = r.steps.map((s) => {
     const w = s.wi >= 0 ? state.net.ways[s.wi] : null;
