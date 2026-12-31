@@ -473,7 +473,7 @@ function renderResult() {
     $('summary').textContent = '';
     $('steps').innerHTML = '';
     const blockers = (state.blockers || []).length
-      ? ` Die Verbindung im Datensatz führt nur über gesperrte Anlagen (${state.blockers.join(', ')}). Ich zeige sie nicht als Route.`
+      ? ` Auch die kürzeste Verbindung im Datensatz führt über gesperrte Anlagen (${state.blockers.join(', ')}). Ich zeige sie nicht als Route.`
       : '';
     $('closed-warn').hidden = false;
     $('closed-warn').textContent = `Zwischen ${start.n} und ${target.n} finde ich über offene Lifte und Pisten keinen Weg.${blockers} Bei Sektoren wie Rendl oder Warth-Schröcken fehlt die Verbindung ganz im Datensatz.`;
