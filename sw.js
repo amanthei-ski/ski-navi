@@ -1,4 +1,4 @@
-const CACHE = 'ski-navi-v4';
+const CACHE = 'ski-navi-v5';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'network.json', 'status.json', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -61,6 +61,17 @@ h2 {
 }
 
 .facts { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; }
+.archive {
+  margin: -4px 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8f0ea;
+  border: 1px solid #ecdfd5;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.archive a { color: var(--teal-dark); }
 .intro { margin: 0 0 16px; }
 .note {
   margin: 0 0 20px;
